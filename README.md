@@ -1,6 +1,6 @@
 # symfony-messenger
 
-Version: 4.1.0
+Version: 4.1.1
 
 Entity messages carried as a pointer, and the queues that carry them
 
