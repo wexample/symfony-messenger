@@ -31,6 +31,15 @@
     "phpunit/phpunit": "^13",
     "symfony/property-access": "^7.0"
   },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../*",
+      "options": {
+        "symlink": true
+      }
+    }
+  ],
   "extra": {
     "install": {
       "bundle_env": "all"
