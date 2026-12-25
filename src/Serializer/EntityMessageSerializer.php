@@ -151,16 +151,16 @@ class EntityMessageSerializer implements SerializerInterface
 
             $stampClass = substr($name, strlen(self::STAMP_HEADER_PREFIX));
 
-            if (! is_subclass_of($stampClass, StampInterface::class)) {
-                throw new MessageDecodingFailedException(
-                    sprintf('Could not decode stamp: "%s" is not a stamp.', $stampClass)
-                );
-            }
-
             // A stamp that cannot be rebuilt must not kill a message whose
             // body is fine: the body is a pointer and the record it points at
             // holds the truth. Dropped, the worst case is a retry counted as
-            // a first delivery.
+            // a first delivery. One whose class this side does not have — a
+            // release behind, another application on the queue — is left out
+            // the same way; what is no stamp is never deserialized.
+            if (! is_subclass_of($stampClass, StampInterface::class)) {
+                continue;
+            }
+
             try {
                 $stamps[] = $this->objectSerializer->deserialize($value, $stampClass.'[]', 'json');
             } catch (ObjectSerializerExceptionInterface) {

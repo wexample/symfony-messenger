@@ -62,6 +62,21 @@ final class EntityMessageSerializerTest extends TestCase
         $this->assertSame(2, RedeliveryStamp::getRetryCountFromEnvelope($decoded));
     }
 
+    public function testAStampThisSideDoesNotKnowIsLeftOutAndTheMessageKept(): void
+    {
+        $encoded = $this->serializer->encode(new Envelope(new TestEntityMessage('abc-123'), [new DelayStamp(5000)]));
+        // Written by a newer release, or by another application on the queue.
+        $encoded['headers']['X-Message-Stamp-App\\Messenger\\Stamp\\TenantStamp'] = '[{"tenant":"acme"}]';
+        // A class this side has, and which is no stamp: never built.
+        $encoded['headers']['X-Message-Stamp-ArrayObject'] = '[{}]';
+
+        $decoded = $this->serializer->decode($encoded);
+
+        $this->assertSame('abc-123', $decoded->getMessage()->getId());
+        $this->assertSame([DelayStamp::class], array_keys($decoded->all()));
+        $this->assertSame(5000, $decoded->last(DelayStamp::class)?->getDelay());
+    }
+
     public function testNumericIdIsReadAsString(): void
     {
         $message = $this->serializer->decode(['body' => '{"kind":"test_entity","id":42}'])->getMessage();
